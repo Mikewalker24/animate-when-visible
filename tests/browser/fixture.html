@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><style>
+  body { margin: 0; } .spacer { height: 120vh; }
+  .target { height: 120px; opacity: 0; transition: opacity 10s linear; }
+  .target.awv-visible { opacity: 1; }
+</style></head><body>
+  <div class="spacer"></div>
+  <div id="one" class="target awv-animate"></div>
+  <div class="awv-stagger-container"><div id="two" class="target awv-animate awv-stagger"></div><div id="three" class="target awv-animate awv-stagger"></div></div>
+  <script type="module">
+    import animateWhenVisible from '../../src/index.js';
+    window.animator = animateWhenVisible({ threshold: 0, staggerDelay: 75, observeMutations: true });
+  </script>
+</body></html>

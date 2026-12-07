@@ -22,19 +22,7 @@ There are no default animations included, you define them yourself in CSS.
 
 ## Why another scroll animation module?
 
-Because I couldn't find what I wanted in the existing options.
-
-Most existing scroll animation libraries are either:
-
-- Heavy: They add a lot of extra JavaScript and CSS that aren’t necessary for simple visibility-triggered animations.
-- Outdated: Many are based on scroll listeners, which can be detrimental to peformance. This module uses `IntersectionObserver` and `requestAnimationFrame` to ensure light and performant effects.
-- Opinionated: They come bundled with animations that you would never use.
-
-This module:
-
-- Provides the essential logic for visibility detection.
-- Leaves the animation as part of the CSS presentation layer.
-- Makes staggered animations dead simple with built-in delay handling.
+I wanted a small way to trigger my own CSS animations as elements entered the viewport. This module uses `IntersectionObserver` to detect visibility, adds a class, and calculates transition delays for staggered groups.
 
 ---
 
@@ -96,25 +84,37 @@ const animator = animateWhenVisible({
 | `staggerContainerSelector` | String   | `'.awv-stagger-container'` | Selector for staggered element containers    |
 | `onVisible`                | Function | `null`                     | Callback called when element becomes visible |
 | `observeMutations`         | Boolean  | `false`                    | Observe dynamically added elements           |
-| `animateOnScrollDownOnly`  | Boolean  | `false`                    | Only animate when scrolling down             |
+| `animateOnScrollDownOnly`  | Boolean  | `false`                    | Limit reveals to downward scrolling          |
 
 ---
 
 ### 4. Destroy / Refresh
 
 ```javascript
-import { destroy, refresh } from 'animate-when-visible';
-```
+const animator = animateWhenVisible();
 
-```javascript
 // Stop observers
-destroy();
+animator.destroy();
 
 // Re-observe elements
-refresh();
+animator.refresh();
 ```
 
+`refresh()` finds newly matching elements and restarts mutation observation if enabled. Elements that already have the animation class are skipped.
+
 ---
+
+## Testing locally
+
+Use Node.js 24 (24.15 or later). The unit tests use Vitest and jsdom, and the browser tests run in Chromium.
+
+```bash
+npm ci
+npx playwright install chromium
+npm test             # Unit tests
+npm run test:browser # Chromium tests
+npm run test:all     # Both suites
+```
 
 ## Running the example locally
 
@@ -133,7 +133,7 @@ Scroll through the example to see individual reveals and rows with standard and 
 ### Single element
 
 ```html
-<div class="awv-animate"></div>
+<div class="awv-animate fade-in">Content to reveal</div>
 ```
 
 ### Staggered elements
@@ -185,8 +185,7 @@ Add a transition or animation to your `animationClass`:
 
 ## Browser Support
 
-- Modern browsers with `IntersectionObserver` support.
-- Polyfills required for IE11 and older browsers.
+Use a modern browser with `IntersectionObserver` support. Dynamic content observation also uses `MutationObserver`.
 
 ---
 

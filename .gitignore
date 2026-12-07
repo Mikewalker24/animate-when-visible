@@ -8,6 +8,10 @@ node_modules/
 dist/
 example/lib/
 
+# Playwright output
+test-results/
+playwright-report/
+
 # Logs
 npm-debug.log*
 yarn-debug.log*

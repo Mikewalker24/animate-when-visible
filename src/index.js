@@ -18,7 +18,7 @@ export default function animateWhenVisible({
   // Track number of staggered elements per container to calculate delays
   const staggeredCountByContainer = new Map();
 
-  // Used to detect scroll direction
+  // Track scroll direction for the optional down-only mode.
   let lastScrollY = window.scrollY;
 
   // Get the nearest container for staggering, or fallback to common parent elements
@@ -105,13 +105,12 @@ export default function animateWhenVisible({
     const currentScrollY = window.scrollY;
     const scrollingDown = currentScrollY > lastScrollY;
     lastScrollY = currentScrollY;
+    if (animateOnScrollDownOnly && !scrollingDown) return;
 
     entries
       .filter((e) => e.isIntersecting) // Only handle visible elements
       .sort((a, b) => elementIndex.get(a.target) - elementIndex.get(b.target)) // Maintain insertion order
       .forEach((entry) => {
-        if (animateOnScrollDownOnly && !scrollingDown) return;
-
         const el = entry.target;
         if (!isStaggered(el)) return animateImmediate(el);
 
@@ -146,10 +145,9 @@ export default function animateWhenVisible({
         for (const node of mutation.addedNodes) {
           if (node.nodeType !== 1) continue; // Only element nodes
           if (node.matches(targetSelector)) newElements.add(node);
-          else
-            node
-              .querySelectorAll(targetSelector)
-              .forEach((child) => newElements.add(child));
+          node
+            .querySelectorAll(targetSelector)
+            .forEach((child) => newElements.add(child));
         }
       }
       if (newElements.size) observeElements([...newElements]);
@@ -166,6 +164,7 @@ export default function animateWhenVisible({
     refresh: () => {
       staggeredCountByContainer.clear();
       observeElements(document.querySelectorAll(targetSelector));
+      mutationObserver?.observe(document.body, { childList: true, subtree: true });
     },
   };
 }
