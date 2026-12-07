@@ -1,20 +1,4 @@
-export interface AnimateWhenVisibleOptions {
-  threshold?: number;
-  staggerDelay?: number;
-  staggerDelaySlow?: number;
-  animationClass?: string;
-  staggerClass?: string;
-  staggerSlowClass?: string;
-  targetSelector?: string;
-  staggerContainerSelector?: string;
-  onVisible?: (el: HTMLElement) => void;
-  observeMutations?: boolean;
-  animateOnScrollDownOnly?: boolean;
-}
+export type { AnimateWhenVisibleOptions } from './index.cjs';
 
-export default function animateWhenVisible(
-  options?: AnimateWhenVisibleOptions
-): {
-  destroy(): void;
-  refresh(): void;
-};
+declare const animateWhenVisible: typeof import('./index.cjs').default;
+export default animateWhenVisible;

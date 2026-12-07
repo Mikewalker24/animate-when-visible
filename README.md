@@ -4,9 +4,7 @@
 ![downloads](https://img.shields.io/npm/dm/animate-when-visible)
 ![license](https://img.shields.io/npm/l/animate-when-visible)
 
-A tiny (2KB), no-dependency JavaScript module that adds a class to elements when they become visible, letting you control animations with CSS. Optionally, automatically add staggered timing between elements.
-
-There are no default animations included, you define them yourself in CSS.
+A lightweight, dependency-free JavaScript module that adds a class to elements when they become visible. Use CSS to define the animations and enable staggered timing where needed.
 
 [View the live demo](https://animate-when-visible-example.netlify.app/)
 
@@ -41,6 +39,8 @@ npm install animate-when-visible
 ```javascript
 import animateWhenVisible from 'animate-when-visible';
 ```
+
+In CommonJS, use the default export from `require('animate-when-visible')`.
 
 ### 2. Initialize
 

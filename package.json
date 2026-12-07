@@ -1,20 +1,21 @@
 {
   "name": "animate-when-visible",
   "version": "1.0.8",
-  "description": "A tiny (2KB), no-dependency JavaScript module that adds classes to elements when they become visible, letting you control animations with CSS.",
+  "description": "A lightweight, dependency-free JavaScript module that adds a class to elements when they become visible.",
   "type": "module",
-  "main": "dist/index.umd.min.js",
+  "main": "dist/index.cjs",
   "module": "dist/index.js",
-  "browser": "dist/index.umd.min.js",
+  "browser": "dist/index.js",
   "types": "index.d.ts",
   "scripts": {
     "start": "wds --node-resolve --root-dir . --open example/index.html",
-    "build": "NODE_ENV=production rollup -c",
+    "build": "rollup -c",
+    "prepack": "npm run build",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:browser": "playwright test",
     "test:all": "npm run test && npm run test:browser",
-    "build:example": "npm run build && mkdir -p example/lib && cp dist/* example/lib"
+    "build:example": "npm run build && mkdir -p example/lib && cp dist/index.js example/lib/index.js"
   },
   "repository": {
     "type": "git",
@@ -26,7 +27,10 @@
   },
   "files": [
     "dist/index.js",
+    "dist/index.cjs",
     "dist/index.umd.min.js",
+    "index.d.ts",
+    "index.d.cts",
     "README.md",
     "LICENSE"
   ],
@@ -52,12 +56,16 @@
     "rollup": "^2.79.2",
     "vitest": "^5.0.5"
   },
-  "prepublishOnly": "npm run build",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "require": "./dist/index.umd.min.js",
-      "types": "./index.d.ts"
+      "import": {
+        "types": "./index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   }
 }
