@@ -28,14 +28,27 @@ export default function animateWhenVisible({
     el.closest('nav') ||
     document.body;
 
-  // Calculate delay based on how many elements in container have already animated
-  function getStaggerDelay(el, container) {
-    const count = staggeredCountByContainer.get(container) ?? 0;
-    if (el.classList.contains(staggerSlowClass))
-      return `${count * staggerDelaySlow}ms`;
-    if (el.classList.contains(staggerClass))
-      return `${count * staggerDelay}ms`;
-    return '0ms';
+  function isStaggered(el) {
+    return (
+      el.classList.contains(staggerClass) ||
+      el.classList.contains(staggerSlowClass)
+    );
+  }
+
+  function countVisibleStaggeredTargets(container) {
+    let count = 0;
+    const targets = [...container.querySelectorAll(targetSelector)];
+    if (container.matches(targetSelector)) targets.push(container);
+    for (const el of targets) {
+      if (
+        el.classList.contains(animationClass) &&
+        isStaggered(el) &&
+        getStaggerContainer(el) === container
+      ) {
+        count++;
+      }
+    }
+    return count;
   }
 
   // Animate element immediately
@@ -47,33 +60,43 @@ export default function animateWhenVisible({
 
   // Animate element with staggered delay
   function animateWithStagger(el, container) {
-    // Seed the counter with how many are already visible in this container
-    if (!staggeredCountByContainer.has(container)) {
-      const alreadyVisible = container.querySelectorAll(`.${animationClass}`).length;
-      staggeredCountByContainer.set(container, alreadyVisible);
-    }
-
-    const delay = getStaggerDelay(el, container);
+    const count =
+      staggeredCountByContainer.get(container) ??
+      countVisibleStaggeredTargets(container);
+    const step = el.classList.contains(staggerSlowClass)
+      ? staggerDelaySlow
+      : staggerDelay;
+    const delay = `${count * step}ms`;
+    const previousDelay = el.style.getPropertyValue('transition-delay');
+    const previousPriority = el.style.getPropertyPriority('transition-delay');
     el.style.transitionDelay = delay;
     el.classList.add(animationClass);
 
-    // Reset delay after transition ends
-    el.addEventListener(
-      'transitionend',
-      () => {
-        el.style.transitionDelay = '0ms';
-      },
-      { once: true }
-    );
+    function restoreDelay(event) {
+      if (event && (event.target !== el || event.pseudoElement)) return;
+      el.removeEventListener('transitionend', restoreDelay);
+      el.removeEventListener('transitioncancel', restoreDelay);
+      if (
+        el.style.transitionDelay === delay &&
+        !el.style.getPropertyPriority('transition-delay')
+      ) {
+        el.style.setProperty('transition-delay', previousDelay, previousPriority);
+      }
+    }
 
+    el.addEventListener('transitionend', restoreDelay);
+    el.addEventListener('transitioncancel', restoreDelay);
+    if (typeof el.getAnimations === 'function') {
+      requestAnimationFrame(() => {
+        const hasTransition = el.getAnimations().some(
+          (animation) => 'transitionProperty' in animation
+        );
+        if (!hasTransition) restoreDelay();
+      });
+    }
+
+    staggeredCountByContainer.set(container, count + 1);
     onVisible?.(el);
-
-    // Increment count for container
-    staggeredCountByContainer.set(
-      container,
-      staggeredCountByContainer.get(container) + 1
-    );
-
     observer.unobserve(el);
   }
 
@@ -90,10 +113,7 @@ export default function animateWhenVisible({
         if (animateOnScrollDownOnly && !scrollingDown) return;
 
         const el = entry.target;
-        const isStaggered =
-          el.classList.contains(staggerClass) ||
-          el.classList.contains(staggerSlowClass);
-        if (!isStaggered) return animateImmediate(el);
+        if (!isStaggered(el)) return animateImmediate(el);
 
         const container = getStaggerContainer(el);
         animateWithStagger(el, container);
@@ -108,6 +128,7 @@ export default function animateWhenVisible({
   // Observe elements and assign order index
   function observeElements(els) {
     for (const el of els) {
+      if (el.classList.contains(animationClass)) continue;
       if (!elementIndex.has(el)) elementIndex.set(el, orderCounter++);
       observer.observe(el);
     }
@@ -136,15 +157,6 @@ export default function animateWhenVisible({
     mutationObserver.observe(document.body, { childList: true, subtree: true });
   }
 
-  // Reset counts by seeding from already-visible elements in each container
-  function reseedStaggerCounts() {
-    staggeredCountByContainer.clear();
-    document.querySelectorAll(staggerContainerSelector).forEach((container) => {
-      const alreadyVisible = container.querySelectorAll(`.${animationClass}`).length;
-      staggeredCountByContainer.set(container, alreadyVisible);
-    });
-  }
-
   // Return API to destroy observers or refresh element list
   return {
     destroy: () => {
@@ -152,7 +164,7 @@ export default function animateWhenVisible({
       mutationObserver?.disconnect();
     },
     refresh: () => {
-      reseedStaggerCounts();
+      staggeredCountByContainer.clear();
       observeElements(document.querySelectorAll(targetSelector));
     },
   };

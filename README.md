@@ -8,7 +8,7 @@ A tiny (2KB), no-dependency JavaScript module that adds a class to elements when
 
 There are no default animations included, you define them yourself in CSS.
 
-Example: https://animate-when-visible-example.netlify.app/
+[View the live demo](https://animate-when-visible-example.netlify.app/)
 
 ## Features
 
@@ -113,6 +113,18 @@ destroy();
 // Re-observe elements
 refresh();
 ```
+
+---
+
+## Running the example locally
+
+```bash
+npm ci
+npm run build:example
+npm start
+```
+
+Scroll through the example to see individual reveals and rows with standard and slow stagger timing. Select **Add New Row** to see how `MutationObserver` picks up newly inserted elements.
 
 ---
 
