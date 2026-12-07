@@ -69,3 +69,16 @@ test('counts eligible targets in the same group and restores inline delays', asy
     page.locator('#third').evaluate((el) => el.style.transitionDelay)
   ).toBe('');
 });
+
+test('the example adds a row from the keyboard and respects reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/example/index.html');
+  await expect(page.locator('.item').first()).toHaveCSS('transition-property', 'none');
+
+  await page.getByRole('button', { name: 'Add New Row' }).press('Enter');
+  const items = page.locator('#new-items-container .small-item');
+  await expect(items).toHaveCount(5);
+  await items.last().scrollIntoViewIfNeeded();
+  await expect(items.last()).toHaveClass(/awv-visible/);
+  await expect(items.last()).toHaveCSS('transition-property', 'none');
+});

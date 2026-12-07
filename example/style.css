@@ -14,6 +14,15 @@
   transform: translateY(0);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .fade-in,
+  .fade-in-opacity {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* Example styles */
 
 body {
